@@ -12,6 +12,9 @@ $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')
 if ($scriptDir !== '' && $scriptDir !== '/' && str_starts_with($requestPath, $scriptDir)) {
     $requestPath = substr($requestPath, strlen($scriptDir)) ?: '/';
 }
+if (str_starts_with($requestPath, '/index.php')) {
+    $requestPath = substr($requestPath, 10) ?: '/';
+}
 if (!str_starts_with($requestPath, '/')) {
     $requestPath = '/' . $requestPath;
 }
