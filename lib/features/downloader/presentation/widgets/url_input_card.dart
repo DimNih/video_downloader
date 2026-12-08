@@ -30,6 +30,13 @@ class UrlInputCard extends StatefulWidget {
 class _UrlInputCardState extends State<UrlInputCard> {
   VideoPlatform? _detectedPlatform;
 
+  static const _quickSamples = [
+    ('YouTube', 'https://www.youtube.com/watch?v=jNQXAC9IVRw'),
+    ('TikTok', 'https://www.tiktok.com/@tiktok/video/7106594312292453675'),
+    ('X', 'https://x.com/SpaceX/status/1732824684683784516'),
+    ('Dailymotion', 'https://www.dailymotion.com/video/x84sh87'),
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -70,10 +77,20 @@ class _UrlInputCardState extends State<UrlInputCard> {
     }
   }
 
+  void _fillSample(String url) {
+    widget.controller.text = url;
+    widget.controller.selection = TextSelection.fromPosition(
+      TextPosition(offset: url.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
+
     return AppSurface(
       padding: const EdgeInsets.all(AppSpacing.lg),
+      borderColor: p.hairline,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -91,7 +108,6 @@ class _UrlInputCardState extends State<UrlInputCard> {
           ),
           const SizedBox(height: AppSpacing.sm),
 
-          // URL TextField
           TextField(
             controller: widget.controller,
             enabled: !widget.isFetching,
@@ -128,7 +144,6 @@ class _UrlInputCardState extends State<UrlInputCard> {
 
           const SizedBox(height: AppSpacing.md),
 
-          // Cobalt-style Mode Segmented Switcher
           _ModeSwitcher(
             selected: widget.mode,
             onChanged: widget.onModeChanged,
@@ -136,7 +151,6 @@ class _UrlInputCardState extends State<UrlInputCard> {
 
           const SizedBox(height: AppSpacing.md),
 
-          // Blend-wrk 50/50 Split Action Buttons
           Row(
             children: [
               Expanded(
@@ -158,6 +172,49 @@ class _UrlInputCardState extends State<UrlInputCard> {
                   onPressed: widget.isFetching ? null : widget.onSubmit,
                 ),
               ),
+            ],
+          ),
+
+          const SizedBox(height: AppSpacing.md),
+
+          // Quick-try demo chips
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Coba cepat:',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11.5,
+                  color: context.inkTertiaryColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              ..._quickSamples.map((sample) {
+                return GestureDetector(
+                  onTap: widget.isFetching ? null : () => _fillSample(sample.$2),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.surface2Color,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      border: Border.all(color: context.hairlineColor),
+                    ),
+                    child: Text(
+                      sample.$1,
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: context.inkMutedColor,
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
         ],
@@ -222,9 +279,9 @@ class _ModeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-    final activeBg = isDark ? AppColors.darkSurface3 : Colors.white;
-    final fg = active ? context.inkColor : context.inkSubtleColor;
+    final p = context.palette;
+    final activeBg = p.id.isDark ? p.surface3 : Colors.white;
+    final fg = active ? p.ink : p.inkSubtle;
 
     return Expanded(
       child: GestureDetector(
@@ -237,7 +294,7 @@ class _ModeTab extends StatelessWidget {
             color: active ? activeBg : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.pill),
             border: active
-                ? Border.all(color: context.hairlineColor)
+                ? Border.all(color: p.hairline)
                 : Border.all(color: Colors.transparent),
           ),
           child: Row(
@@ -264,4 +321,3 @@ class _ModeTab extends StatelessWidget {
     );
   }
 }
-

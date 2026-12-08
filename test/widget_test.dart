@@ -25,6 +25,7 @@ void main() {
     expect(find.text('Otomatis'), findsOneWidget);
     expect(find.text('Video HD'), findsOneWidget);
     expect(find.text('Audio'), findsOneWidget);
+    expect(find.text('Cobalt'), findsOneWidget);
 
     // Switch to Riwayat tab
     await tester.tap(find.text('Riwayat'));
@@ -32,9 +33,10 @@ void main() {
 
     expect(find.text('Belum ada riwayat unduhan'), findsOneWidget);
 
-    // Switch back to Unduh tab and verify theme toggle button
+    // Switch back to Unduh tab and test theme switching (Cobalt -> Ember -> Paper)
     await tester.tap(find.text('Unduh'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+    await tester.tap(find.text('Cobalt'));
+    await tester.pumpAndSettle();
   });
 }

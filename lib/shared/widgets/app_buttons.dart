@@ -22,64 +22,76 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-    final primaryBg = isDark ? AppColors.primary : AppColors.lightInk;
-    final bg = secondary ? context.surface2Color : primaryBg;
-    final fg = secondary ? context.inkColor : Colors.white;
+    final p = context.palette;
+    final fg = secondary ? p.ink : Colors.white;
+    final disabled = isLoading || onPressed == null;
 
-    final button = ElevatedButton(
-      onPressed: isLoading ? null : onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: bg,
-        foregroundColor: fg,
-        disabledBackgroundColor: bg.withValues(alpha: 0.5),
-        elevation: 0,
-        minimumSize: Size(expand ? double.infinity : 0, 48),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          side: secondary
-              ? BorderSide(color: context.hairlineColor, width: 1)
-              : BorderSide.none,
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-      ),
-      child: isLoading
-          ? SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: fg,
-              ),
-            )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 17, color: fg),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: fg,
-                    ),
+    final content = isLoading
+        ? SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: fg,
+            ),
+          )
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 17, color: fg),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
+          );
+
+    final widget = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: disabled ? null : onPressed,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: Ink(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          decoration: BoxDecoration(
+            color: secondary ? p.surface2 : null,
+            gradient: secondary ? null : p.ctaGradient,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: secondary
+                ? Border.all(color: p.hairline, width: 1)
+                : null,
+            boxShadow: secondary || disabled
+                ? null
+                : [
+                    BoxShadow(
+                      color: p.primary.withValues(alpha: 0.28),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+          ),
+          child: Opacity(
+            opacity: disabled ? 0.55 : 1.0,
+            child: Center(child: content),
+          ),
+        ),
+      ),
     );
 
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+    return expand ? SizedBox(width: double.infinity, child: widget) : widget;
   }
 }
 

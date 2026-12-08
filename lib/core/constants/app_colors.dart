@@ -1,42 +1,124 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens inspired by cobalt.tools (OLED Dark) & modern Dribbble/M3 cards (Light).
+enum AppBrandTheme {
+  cobalt('Cobalt'),
+  ember('Ember'),
+  paper('Paper');
+
+  final String label;
+  const AppBrandTheme(this.label);
+
+  bool get isDark => this != AppBrandTheme.paper;
+}
+
+class AppThemePalette {
+  final AppBrandTheme id;
+  final Color canvas;
+  final Color surface1;
+  final Color surface2;
+  final Color surface3;
+  final Color hairline;
+  final Color ink;
+  final Color inkMuted;
+  final Color inkSubtle;
+  final Color inkTertiary;
+  final Color primary;
+  final Color secondary;
+  final Color glow;
+
+  const AppThemePalette({
+    required this.id,
+    required this.canvas,
+    required this.surface1,
+    required this.surface2,
+    required this.surface3,
+    required this.hairline,
+    required this.ink,
+    required this.inkMuted,
+    required this.inkSubtle,
+    required this.inkTertiary,
+    required this.primary,
+    required this.secondary,
+    required this.glow,
+  });
+
+  LinearGradient get ctaGradient => LinearGradient(
+        colors: [primary, secondary],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
+}
+
 abstract class AppColors {
-  // Brand & Semantic Accents
   static const Color primary = Color(0xFF3B82F6);
-  static const Color primaryHover = Color(0xFF60A5FA);
   static const Color accentOrange = Color(0xFFF46016);
   static const Color success = Color(0xFF22C55E);
   static const Color error = Color(0xFFEF4444);
   static const Color warning = Color(0xFFF59E0B);
 
-  // Dark Palette (OLED-first)
-  static const Color darkCanvas = Color(0xFF050507);
-  static const Color darkSurface1 = Color(0xFF111216);
-  static const Color darkSurface2 = Color(0xFF181A20);
-  static const Color darkSurface3 = Color(0xFF20232B);
-  static const Color darkHairline = Color(0xFF252833);
-  static const Color darkInk = Color(0xFFF5F6F8);
-  static const Color darkInkMuted = Color(0xFFC4C8D4);
-  static const Color darkInkSubtle = Color(0xFF8B91A0);
-  static const Color darkInkTertiary = Color(0xFF5E6473);
+  static const AppThemePalette cobaltPalette = AppThemePalette(
+    id: AppBrandTheme.cobalt,
+    canvas: Color(0xFF06070B),
+    surface1: Color(0xFF0F1118),
+    surface2: Color(0xFF161923),
+    surface3: Color(0xFF1E2230),
+    hairline: Color(0xFF242838),
+    ink: Color(0xFFF5F7FB),
+    inkMuted: Color(0xFFC7CEDE),
+    inkSubtle: Color(0xFF8C95AA),
+    inkTertiary: Color(0xFF5D667B),
+    primary: Color(0xFF3B82F6),
+    secondary: Color(0xFF6366F1),
+    glow: Color(0xFF3B82F6),
+  );
 
-  // Light Palette (Clean Editorial Card)
-  static const Color lightCanvas = Color(0xFFF6F7F9);
-  static const Color lightSurface1 = Color(0xFFFFFFFF);
-  static const Color lightSurface2 = Color(0xFFF0F2F5);
-  static const Color lightSurface3 = Color(0xFFE6E9EF);
-  static const Color lightHairline = Color(0xFFE4E6EC);
-  static const Color lightInk = Color(0xFF0D0D12);
-  static const Color lightInkMuted = Color(0xFF3F4451);
-  static const Color lightInkSubtle = Color(0xFF6B7280);
-  static const Color lightInkTertiary = Color(0xFF9CA3AF);
+  static const AppThemePalette emberPalette = AppThemePalette(
+    id: AppBrandTheme.ember,
+    canvas: Color(0xFF0B0807),
+    surface1: Color(0xFF15100E),
+    surface2: Color(0xFF1F1714),
+    surface3: Color(0xFF2A1F1B),
+    hairline: Color(0xFF362620),
+    ink: Color(0xFFFAF6F4),
+    inkMuted: Color(0xFFD9CBC4),
+    inkSubtle: Color(0xFFA38F85),
+    inkTertiary: Color(0xFF705E56),
+    primary: Color(0xFFF46016),
+    secondary: Color(0xFFEC4899),
+    glow: Color(0xFFF46016),
+  );
 
-  // Platform Brand Colors
+  static const AppThemePalette paperPalette = AppThemePalette(
+    id: AppBrandTheme.paper,
+    canvas: Color(0xFFF4F6FA),
+    surface1: Color(0xFFFFFFFF),
+    surface2: Color(0xFFEDF0F7),
+    surface3: Color(0xFFE2E8F0),
+    hairline: Color(0xFFDCE2EE),
+    ink: Color(0xFF0F172A),
+    inkMuted: Color(0xFF334155),
+    inkSubtle: Color(0xFF64748B),
+    inkTertiary: Color(0xFF94A3B8),
+    primary: Color(0xFF0F172A),
+    secondary: Color(0xFF2563EB),
+    glow: Color(0xFF3B82F6),
+  );
+
+  static AppThemePalette forTheme(AppBrandTheme theme) {
+    switch (theme) {
+      case AppBrandTheme.cobalt:
+        return cobaltPalette;
+      case AppBrandTheme.ember:
+        return emberPalette;
+      case AppBrandTheme.paper:
+        return paperPalette;
+    }
+  }
+
   static Color platformColor(String? platform) {
     final p = (platform ?? '').toLowerCase();
     if (p.contains('youtube')) return const Color(0xFFFF0033);
-    if (p.contains('tiktok')) return const Color(0xFF00F2EA);
+    if (p.contains('tiktok')) return const Color(0xFF00D8D0);
     if (p.contains('instagram')) return const Color(0xFFE1306C);
     if (p.contains('twitter') || p == 'x') return const Color(0xFF1DA1F2);
     if (p.contains('facebook')) return const Color(0xFF1877F2);
@@ -65,16 +147,34 @@ abstract class AppSpacing {
   static const double xxl = 48;
 }
 
-/// Theme-aware color helper extension on BuildContext.
+class AppPaletteTheme extends ThemeExtension<AppPaletteTheme> {
+  final AppThemePalette palette;
+
+  const AppPaletteTheme(this.palette);
+
+  @override
+  AppPaletteTheme copyWith({AppThemePalette? palette}) =>
+      AppPaletteTheme(palette ?? this.palette);
+
+  @override
+  AppPaletteTheme lerp(ThemeExtension<AppPaletteTheme>? other, double t) => this;
+}
+
 extension AppPaletteX on BuildContext {
-  bool get isDark => Theme.of(this).brightness == Brightness.dark;
-  Color get canvasColor => isDark ? AppColors.darkCanvas : AppColors.lightCanvas;
-  Color get surface1Color => isDark ? AppColors.darkSurface1 : AppColors.lightSurface1;
-  Color get surface2Color => isDark ? AppColors.darkSurface2 : AppColors.lightSurface2;
-  Color get hairlineColor => isDark ? AppColors.darkHairline : AppColors.lightHairline;
-  Color get inkColor => isDark ? AppColors.darkInk : AppColors.lightInk;
-  Color get inkMutedColor => isDark ? AppColors.darkInkMuted : AppColors.lightInkMuted;
-  Color get inkSubtleColor => isDark ? AppColors.darkInkSubtle : AppColors.lightInkSubtle;
-  Color get inkTertiaryColor =>
-      isDark ? AppColors.darkInkTertiary : AppColors.lightInkTertiary;
+  AppThemePalette get palette =>
+      Theme.of(this).extension<AppPaletteTheme>()?.palette ??
+      (Theme.of(this).brightness == Brightness.dark
+          ? AppColors.cobaltPalette
+          : AppColors.paperPalette);
+
+  bool get isDark => palette.id.isDark;
+  Color get canvasColor => palette.canvas;
+  Color get surface1Color => palette.surface1;
+  Color get surface2Color => palette.surface2;
+  Color get surface3Color => palette.surface3;
+  Color get hairlineColor => palette.hairline;
+  Color get inkColor => palette.ink;
+  Color get inkMutedColor => palette.inkMuted;
+  Color get inkSubtleColor => palette.inkSubtle;
+  Color get inkTertiaryColor => palette.inkTertiary;
 }

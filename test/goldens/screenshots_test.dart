@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_downloader/app.dart';
+import 'package:video_downloader/core/constants/app_colors.dart';
 import 'package:video_downloader/core/theme/app_theme.dart';
 import 'package:video_downloader/features/downloader/data/models/video_model.dart';
 import 'package:video_downloader/features/downloader/presentation/controllers/downloader_controller.dart';
@@ -48,8 +49,8 @@ void main() {
         child: VidDropApp(),
       ),
     );
-    await tester.runAsync(() => GoogleFonts.pendingFonts());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 200));
 
     await expectLater(
       find.byType(VidDropApp),
@@ -65,12 +66,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          themeModeProvider.overrideWith((_) => ThemeMode.light),
+          brandThemeProvider.overrideWith((_) => AppBrandTheme.paper),
         ],
         child: const VidDropApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 200));
 
     await expectLater(
       find.byType(VidDropApp),

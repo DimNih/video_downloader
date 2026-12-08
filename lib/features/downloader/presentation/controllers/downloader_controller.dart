@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../history/data/models/history_entry.dart';
 import '../../../history/presentation/controllers/history_controller.dart';
@@ -63,7 +64,13 @@ class DownloaderState {
   }
 }
 
-final themeModeProvider = StateProvider<ThemeMode>((_) => ThemeMode.dark);
+final brandThemeProvider =
+    StateProvider<AppBrandTheme>((_) => AppBrandTheme.cobalt);
+
+final themeModeProvider = Provider<ThemeMode>((ref) {
+  final brand = ref.watch(brandThemeProvider);
+  return brand.isDark ? ThemeMode.dark : ThemeMode.light;
+});
 
 final extractorOrchestratorProvider = Provider<ExtractorOrchestrator>(
   (_) => ExtractorOrchestrator(),

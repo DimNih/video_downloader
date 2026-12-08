@@ -9,16 +9,16 @@ class VidDropApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeProvider);
+    final brandTheme = ref.watch(brandThemeProvider);
+    final activeTheme = AppTheme.fromBrand(brandTheme);
 
     return MaterialApp(
-      title: 'VidDrop',
+      title: 'VidDrop Studio',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
+      theme: activeTheme,
+      darkTheme: activeTheme,
+      themeMode: brandTheme.isDark ? ThemeMode.dark : ThemeMode.light,
       home: const MainShell(),
     );
   }
 }
-

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../shared/widgets/app_surface.dart';
+import '../../../../shared/widgets/studio_backdrop.dart';
 import '../../data/models/history_entry.dart';
 import '../controllers/history_controller.dart';
 
@@ -17,10 +18,11 @@ class HistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: context.canvasColor,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+      body: StudioBackdrop(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 740),
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
@@ -193,6 +195,7 @@ class HistoryScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

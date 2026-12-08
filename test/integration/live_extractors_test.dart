@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_downloader/core/network/dio_client.dart';
+import 'package:video_downloader/features/downloader/data/extractors/dailymotion_extractor.dart';
+import 'package:video_downloader/features/downloader/data/extractors/direct_url_extractor.dart';
 import 'package:video_downloader/features/downloader/data/extractors/extractor_orchestrator.dart';
 import 'package:video_downloader/features/downloader/data/extractors/tiktok_extractor.dart';
 import 'package:video_downloader/features/downloader/data/extractors/twitter_extractor.dart';
@@ -38,6 +40,22 @@ void main() {
       expect(info.formats, isNotEmpty);
       expect(info.formats.first.url, startsWith('http'));
     }, timeout: const Timeout(Duration(seconds: 45)));
+
+    test('Dailymotion live extraction succeeds via Metadata API', () async {
+      final info = await DailymotionExtractor().extract(
+        Uri.parse('https://www.dailymotion.com/video/x84sh87'),
+      );
+      expect(info.title, isNotEmpty);
+      expect(info.formats, isNotEmpty);
+    }, timeout: const Timeout(Duration(seconds: 45)));
+
+    test('Direct MP4 URL extraction succeeds', () async {
+      final info = await DirectUrlExtractor().extract(
+        Uri.parse('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'),
+      );
+      expect(info.title, 'ForBiggerBlazes.mp4');
+      expect(info.formats.first.ext, 'mp4');
+    });
 
     test('yt-dlp binary is available and extracts video info', () async {
       final available = await YtDlpExtractor.isAvailable();

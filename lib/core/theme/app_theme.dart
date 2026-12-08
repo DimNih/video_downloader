@@ -3,56 +3,47 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
 class AppTheme {
-  static ThemeData get dark => _buildTheme(Brightness.dark);
-  static ThemeData get light => _buildTheme(Brightness.light);
+  static ThemeData get dark => fromBrand(AppBrandTheme.cobalt);
+  static ThemeData get light => fromBrand(AppBrandTheme.paper);
 
-  static ThemeData _buildTheme(Brightness brightness) {
-    final isDark = brightness == Brightness.dark;
-    final canvas = isDark ? AppColors.darkCanvas : AppColors.lightCanvas;
-    final surface1 = isDark ? AppColors.darkSurface1 : AppColors.lightSurface1;
-    final surface2 = isDark ? AppColors.darkSurface2 : AppColors.lightSurface2;
-    final hairline = isDark ? AppColors.darkHairline : AppColors.lightHairline;
-    final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
-    final inkSubtle = isDark ? AppColors.darkInkSubtle : AppColors.lightInkSubtle;
-    final inkTertiary =
-        isDark ? AppColors.darkInkTertiary : AppColors.lightInkTertiary;
-
+  static ThemeData fromBrand(AppBrandTheme brand) {
+    final p = AppColors.forTheme(brand);
+    final isDark = brand.isDark;
     final base = isDark ? ThemeData.dark() : ThemeData.light();
-    final primary = isDark ? AppColors.primary : AppColors.lightInk;
-    final onPrimary = Colors.white;
 
     return base.copyWith(
-      brightness: brightness,
-      scaffoldBackgroundColor: canvas,
+      brightness: isDark ? Brightness.dark : Brightness.light,
+      scaffoldBackgroundColor: p.canvas,
+      extensions: [AppPaletteTheme(p)],
       colorScheme: ColorScheme(
-        brightness: brightness,
-        primary: primary,
-        onPrimary: onPrimary,
-        secondary: AppColors.accentOrange,
+        brightness: isDark ? Brightness.dark : Brightness.light,
+        primary: p.primary,
+        onPrimary: Colors.white,
+        secondary: p.secondary,
         onSecondary: Colors.white,
         error: AppColors.error,
         onError: Colors.white,
-        surface: surface1,
-        onSurface: ink,
+        surface: p.surface1,
+        onSurface: p.ink,
       ),
       textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
-        bodyColor: ink,
-        displayColor: ink,
+        bodyColor: p.ink,
+        displayColor: p.ink,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surface2,
+        fillColor: p.surface2,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: hairline, width: 1),
+          borderSide: BorderSide(color: p.hairline, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: hairline, width: 1),
+          borderSide: BorderSide(color: p.hairline, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: p.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -63,25 +54,25 @@ class AppTheme {
           vertical: AppSpacing.sm + 2,
         ),
         hintStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 14,
-          color: inkTertiary,
+          fontSize: 13.5,
+          color: p.inkTertiary,
         ),
       ),
       cardTheme: CardThemeData(
-        color: surface1,
+        color: p.surface1,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          side: BorderSide(color: hairline, width: 1),
+          side: BorderSide(color: p.hairline, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
       dividerTheme: DividerThemeData(
-        color: hairline,
+        color: p.hairline,
         thickness: 1,
         space: 0,
       ),
-      iconTheme: IconThemeData(color: inkSubtle, size: 20),
+      iconTheme: IconThemeData(color: p.inkSubtle, size: 20),
     );
   }
 }
