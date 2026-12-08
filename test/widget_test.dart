@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:video_downloader/app.dart';
+
+void main() {
+  testWidgets('VidDrop renders home screen, mode switcher, and history tab',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: VidDropApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('VidDrop Studio'), findsOneWidget);
+    expect(find.text('Tempel Link'), findsOneWidget);
+    expect(find.text('Ambil Video'), findsOneWidget);
+    expect(find.text('Otomatis'), findsOneWidget);
+    expect(find.text('Video HD'), findsOneWidget);
+    expect(find.text('Audio'), findsOneWidget);
+
+    // Switch to Riwayat tab
+    await tester.tap(find.text('Riwayat'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Belum ada riwayat unduhan'), findsOneWidget);
+
+    // Switch back to Unduh tab and verify theme toggle button
+    await tester.tap(find.text('Unduh'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+  });
+}
