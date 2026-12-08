@@ -11,6 +11,7 @@ import 'package:video_downloader/features/downloader/data/extractors/direct_url_
 import 'package:video_downloader/features/downloader/data/extractors/extractor_orchestrator.dart';
 import 'package:video_downloader/features/downloader/data/extractors/facebook_extractor.dart';
 import 'package:video_downloader/features/downloader/data/extractors/instagram_extractor.dart';
+import 'package:video_downloader/features/downloader/data/extractors/remote_backend_extractor.dart';
 import 'package:video_downloader/features/downloader/data/extractors/tiktok_extractor.dart';
 import 'package:video_downloader/features/downloader/data/extractors/twitter_extractor.dart';
 import 'package:video_downloader/features/downloader/data/extractors/ytdlp_extractor_io.dart';
@@ -383,6 +384,56 @@ void main() {
       final info = await orchestrator.fetchVideoInfo('https://www.tiktok.com/@a/video/1');
       expect(info.title, 'Recovered Video');
       expect(info.extractorUsed, 'FallbackOK');
+    });
+
+    test('RemoteBackendExtractor signs requests with HMAC-SHA256 and parses response', () async {
+      late Map<String, dynamic> capturedHeaders;
+      final dio = Dio();
+      dio.httpClientAdapter = _MockAdapter((options) {
+        capturedHeaders = options.headers;
+        return ResponseBody.fromString(
+          json.encode({
+            'ok': true,
+            'data': {
+              'id': '999',
+              'title': 'Backend Extracted Clip',
+              'author': 'DimNih',
+              'duration': '00:45',
+              'platform': 'TikTok',
+              'extractorUsed': 'Backend:TikWM',
+              'formats': [
+                {
+                  'label': 'HD No Watermark (MP4)',
+                  'quality': '1080p',
+                  'ext': 'mp4',
+                  'url': 'https://cdn.example.com/999.mp4',
+                },
+              ],
+            },
+          }),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      });
+
+      final extractor = RemoteBackendExtractor(
+        dio: dio,
+        baseUrl: 'https://dimaserlan.my.id/downloader',
+        secret: 'test_secret',
+      );
+
+      final info = await extractor.extract(
+        Uri.parse('https://www.tiktok.com/@user/video/999'),
+      );
+
+      expect(capturedHeaders['X-VidDrop-Timestamp'], isNotNull);
+      expect(capturedHeaders['X-VidDrop-Nonce'], isNotNull);
+      expect(capturedHeaders['X-VidDrop-Signature'], hasLength(64));
+      expect(info.title, 'Backend Extracted Clip');
+      expect(info.extractorUsed, 'Backend:TikWM');
+      expect(info.formats.first.url, 'https://cdn.example.com/999.mp4');
     });
   });
 }

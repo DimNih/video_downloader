@@ -29,3 +29,4 @@ jobs:
 
       - name: Run unit & widget tests
         run: flutter test test/unit/extractors_test.dart test/widget_test.dart
+

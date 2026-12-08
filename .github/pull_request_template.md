@@ -11,3 +11,4 @@
 - [ ] `flutter analyze --no-fatal-infos` passes
 - [ ] `flutter test test/unit/extractors_test.dart test/widget_test.dart` passes
 - [ ] `dart:io` usage (if any) is guarded with conditional exports for Web compatibility
+

@@ -7,6 +7,7 @@ import 'dailymotion_extractor.dart';
 import 'direct_url_extractor.dart';
 import 'facebook_extractor.dart';
 import 'instagram_extractor.dart';
+import 'remote_backend_extractor.dart';
 import 'tiktok_extractor.dart';
 import 'twitter_extractor.dart';
 import 'youtube_extractor.dart';
@@ -17,10 +18,12 @@ import 'ytdlp_extractor.dart';
 class ExtractorOrchestrator {
   final List<VideoExtractor> _extractors;
   final YtDlpExtractor? _ytDlp;
+  final RemoteBackendExtractor? _remoteBackend;
 
   ExtractorOrchestrator({
     List<VideoExtractor>? extractors,
     YtDlpExtractor? ytDlp,
+    RemoteBackendExtractor? remoteBackend,
   })  : _extractors = extractors ??
             [
               DirectUrlExtractor(),
@@ -31,7 +34,8 @@ class ExtractorOrchestrator {
               InstagramExtractor(),
               FacebookExtractor(),
             ],
-        _ytDlp = ytDlp ?? YtDlpExtractor();
+        _ytDlp = ytDlp ?? YtDlpExtractor(),
+        _remoteBackend = remoteBackend ?? RemoteBackendExtractor();
 
   Future<VideoInfo> fetchVideoInfo(String rawUrl) async {
     final uri = UrlValidator.normalizeAndValidate(rawUrl);
@@ -49,6 +53,15 @@ class ExtractorOrchestrator {
         candidates.insert(0, _ytDlp);
       } else {
         candidates.add(_ytDlp);
+      }
+    } else if (_remoteBackend != null && _remoteBackend.canHandle(uri, platform)) {
+      // On mobile/web, use the hosted PHP backend as fallback (or primary for IG/FB)
+      if (platform == VideoPlatform.instagram ||
+          platform == VideoPlatform.facebook ||
+          platform == VideoPlatform.other) {
+        candidates.insert(0, _remoteBackend);
+      } else {
+        candidates.add(_remoteBackend);
       }
     }
 

@@ -28,3 +28,4 @@ body:
       label: Diagnostic output
       description: Output of `flutter test test/unit/extractors_test.dart` or error stack trace.
       render: shell
+
