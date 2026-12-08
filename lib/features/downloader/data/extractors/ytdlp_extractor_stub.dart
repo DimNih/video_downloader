@@ -17,3 +17,4 @@ class YtDlpExtractor implements VideoExtractor {
 
   static Future<bool> isAvailable() async => false;
 }
+

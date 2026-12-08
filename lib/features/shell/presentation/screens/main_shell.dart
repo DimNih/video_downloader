@@ -107,12 +107,12 @@ class _MainShellState extends State<MainShell> {
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.download_outlined),
-                  selectedIcon: Icon(Icons.download_rounded),
+                  selectedIcon: Icon(Icons.download_rounded, color: AppColors.primary),
                   label: 'Unduh',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.history_outlined),
-                  selectedIcon: Icon(Icons.history_rounded),
+                  selectedIcon: Icon(Icons.history_rounded, color: AppColors.primary),
                   label: 'Riwayat',
                 ),
               ],
@@ -123,3 +123,4 @@ class _MainShellState extends State<MainShell> {
     );
   }
 }
+

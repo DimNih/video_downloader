@@ -1,4 +1,6 @@
 <div align="center">
+  <img src="docs/banner.png" alt="VidDrop Studio — Multi-Engine Video Downloader" width="100%" />
+
   <h1>VidDrop Studio — Cross-Platform Video Downloader</h1>
   <p>
     Modern, multi-engine video &amp; audio downloader built with <strong>Flutter + Riverpod</strong> for
@@ -6,15 +8,16 @@
   </p>
 
   <p>
-    <a href="https://github.com/DimNih/video_downloader">
-      <img src="https://img.shields.io/badge/flutter-3.50%2B-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50+" />
+    <a href="https://github.com/DimNih/video_downloader/actions/workflows/ci.yml">
+      <img src="https://github.com/DimNih/video_downloader/actions/workflows/ci.yml/badge.svg" alt="CI" />
     </a>
+    <img src="https://img.shields.io/badge/flutter-3.50%2B-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50+" />
     <img src="https://img.shields.io/badge/dart-3.11%2B-0175C2?logo=dart&logoColor=white" alt="Dart 3.11+" />
     <img src="https://img.shields.io/badge/state-Riverpod-5E6AD2" alt="Riverpod" />
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/license-MIT-22C55E" alt="MIT License" />
     </a>
-    <img src="https://img.shields.io/badge/tests-17%20passed-22C55E" alt="17 Tests Passed" />
+    <img src="https://img.shields.io/badge/tests-21%20passed-22C55E" alt="21 Tests Passed" />
   </p>
 </div>
 
@@ -32,6 +35,18 @@
 | **16:9 Rich Media Preview** | Displays video thumbnail, duration badge, platform accent pill, author/channel name, active extractor engine tag, and interactive quality/format chips with file size readouts. |
 | **Persistent History & Filtering** | Stores up to 50 recent downloads locally via `SharedPreferences` with horizontal platform filter chips, URL copy, and per-item or bulk deletion. |
 | **Adaptive Dual-Theme UI** | Switchable **OLED Dark** and **Clean Light** themes using `Plus Jakarta Sans` + `JetBrains Mono`, with an `82px` `NavigationRail` on desktop/tablet (`>= 720px`) and a bottom `NavigationBar` on mobile. |
+
+---
+
+## App Screenshots
+
+| Home (OLED Dark) | Home (Clean Light) |
+| :---: | :---: |
+| <img src="docs/screenshots/home_dark.png" width="280" alt="Home OLED Dark" /> | <img src="docs/screenshots/home_light.png" width="280" alt="Home Clean Light" /> |
+
+| Format Preview & Streaming Progress | History & Platform Filters |
+| :---: | :---: |
+| <img src="docs/screenshots/result_preview.png" width="280" alt="Format Preview and Progress" /> | <img src="docs/screenshots/history.png" width="280" alt="History Screen" /> |
 
 ---
 

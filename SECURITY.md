@@ -13,3 +13,4 @@ VidDrop Studio runs entirely on the user's device without a custom backend serve
 ## Reporting a Vulnerability
 
 If you discover a security issue (such as a command-injection vector in `YtDlpExtractor`, path traversal in `DownloadService`, or unsafe URL handling), please open a private security advisory on GitHub or email `dimaserlansyah5@gmail.com`.
+

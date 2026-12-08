@@ -1,0 +1,30 @@
+name: Bug Report
+description: Report a broken extractor, UI bug, or download failure
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Target Platform & OS
+      placeholder: "e.g. Android 14, Linux Desktop, Web Chrome"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Sample Video URL (if public)
+      placeholder: "https://..."
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the error message or unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostic output
+      description: Output of `flutter test test/unit/extractors_test.dart` or error stack trace.
+      render: shell

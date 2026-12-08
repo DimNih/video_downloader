@@ -58,3 +58,4 @@ Handled by `UrlValidator` (`lib/core/utils/url_validator.dart`):
   - Streams via `Dio.download` with real-time `(received, total)` progress callbacks and `CancelToken` support, verifying non-zero file size on completion.
 - **Web (`download_service_stub.dart`) / External Mode:**
   - Opens the resolved direct download URL in the system browser/download manager via `url_launcher`.
+

@@ -43,3 +43,4 @@ abstract class UrlValidator {
     return VideoPlatform.other;
   }
 }
+

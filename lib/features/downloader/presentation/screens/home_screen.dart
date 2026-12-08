@@ -68,42 +68,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.accentOrange,
-                                    shape: BoxShape.circle,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.accentOrange,
+                                      shape: BoxShape.circle,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'VidDrop Studio',
-                                  style: GoogleFonts.jetBrainsMono(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'VidDrop Studio',
+                                    style: GoogleFonts.jetBrainsMono(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Unduh Video\nTanpa Ribet.',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w700,
-                                color: context.inkColor,
-                                height: 1.12,
-                                letterSpacing: -0.9,
+                                ],
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 8),
+                              Text(
+                                'Unduh Video\nTanpa Ribet.',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.inkColor,
+                                  height: 1.12,
+                                  letterSpacing: -0.9,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         Row(
                           children: [
@@ -260,3 +262,4 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 }
+

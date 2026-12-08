@@ -243,3 +243,4 @@ class DownloaderNotifier extends StateNotifier<DownloaderState> {
     return 'Gagal memproses video: ${e.toString().replaceAll('Exception: ', '')}';
   }
 }
+

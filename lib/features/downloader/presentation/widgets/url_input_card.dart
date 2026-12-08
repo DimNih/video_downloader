@@ -140,8 +140,9 @@ class _UrlInputCardState extends State<UrlInputCard> {
           Row(
             children: [
               Expanded(
+                flex: 2,
                 child: AppButton(
-                  label: 'Tempel Link',
+                  label: 'Tempel',
                   icon: Icons.content_paste_rounded,
                   secondary: true,
                   onPressed: widget.isFetching ? null : _pasteFromClipboard,
@@ -149,7 +150,7 @@ class _UrlInputCardState extends State<UrlInputCard> {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: AppButton(
                   label: 'Ambil Video',
                   icon: Icons.bolt_rounded,
@@ -263,3 +264,4 @@ class _ModeTab extends StatelessWidget {
     );
   }
 }
+

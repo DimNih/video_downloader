@@ -132,3 +132,4 @@ class FacebookExtractor implements VideoExtractor {
         .replaceAll('&amp;', '&');
   }
 }
+

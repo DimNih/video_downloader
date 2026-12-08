@@ -53,3 +53,4 @@ class HistoryRepository {
     await prefs.remove(_key);
   }
 }
+

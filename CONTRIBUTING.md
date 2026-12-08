@@ -35,3 +35,4 @@ flutter test test/integration/live_extractors_test.dart
 2. Implement `<platform>_extractor.dart` in `lib/features/downloader/data/extractors/`.
 3. Register it in `ExtractorOrchestrator` (`lib/features/downloader/data/extractors/extractor_orchestrator.dart`).
 4. Add unit tests with mocked responses in `test/unit/extractors_test.dart`.
+

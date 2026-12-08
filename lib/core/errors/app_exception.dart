@@ -37,3 +37,4 @@ class DownloadException extends AppException {
     super.cause,
   });
 }
+

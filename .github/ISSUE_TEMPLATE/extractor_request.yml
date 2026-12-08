@@ -1,0 +1,24 @@
+name: Extractor Request
+description: Request support for a new video platform or extractor engine
+title: "[Extractor]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Platform / Website Name
+      placeholder: "e.g. Vimeo, Reddit, Twitch"
+    validations:
+      required: true
+  - type: input
+    id: sample_url
+    attributes:
+      label: Example Public URL
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes
+      description: Mention whether `yt-dlp` already supports it or if a public API exists.

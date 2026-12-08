@@ -118,3 +118,4 @@ class DailymotionExtractor implements VideoExtractor {
     return null;
   }
 }
+

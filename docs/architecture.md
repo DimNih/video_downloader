@@ -80,3 +80,4 @@ DownloaderNotifier (VideoInfo + selected VideoFormat)
 2. Create `<platform>_extractor.dart` inside `lib/features/downloader/data/extractors/` implementing `VideoExtractor`.
 3. Register the extractor in `ExtractorOrchestrator` (`lib/features/downloader/data/extractors/extractor_orchestrator.dart`).
 4. Add unit tests using a mocked `Dio` adapter in `test/unit/extractors_test.dart` and live verification in `test/integration/live_extractors_test.dart`.
+

@@ -40,3 +40,4 @@ class PlatformChipsSection extends StatelessWidget {
     );
   }
 }
+

@@ -90,3 +90,4 @@ class DownloadItem {
     this.savedPath,
   });
 }
+

@@ -8,3 +8,4 @@ abstract interface class VideoExtractor {
 
   Future<VideoInfo> extract(Uri uri);
 }
+

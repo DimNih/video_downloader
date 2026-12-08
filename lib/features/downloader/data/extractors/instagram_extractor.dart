@@ -123,3 +123,4 @@ class InstagramExtractor implements VideoExtractor {
         .replaceAll('&gt;', '>');
   }
 }
+

@@ -138,3 +138,4 @@ class TwitterExtractor implements VideoExtractor {
     return 'HD';
   }
 }
+

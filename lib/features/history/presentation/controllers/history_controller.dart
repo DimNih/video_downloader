@@ -11,3 +11,4 @@ final historyFilterProvider = StateProvider<String>((_) => 'Semua');
 final historyListProvider = FutureProvider<List<HistoryEntry>>((ref) {
   return ref.read(historyRepositoryProvider).getAll();
 });
+

@@ -45,3 +45,4 @@ class DirectUrlExtractor implements VideoExtractor {
     );
   }
 }
+

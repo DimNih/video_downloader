@@ -34,3 +34,4 @@ abstract class Formatters {
     return cleaned.length > 80 ? cleaned.substring(0, 80).trim() : cleaned;
   }
 }
+

@@ -138,3 +138,4 @@ class TikTokExtractor implements VideoExtractor {
     return int.tryParse(val?.toString() ?? '');
   }
 }
+
