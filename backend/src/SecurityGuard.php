@@ -88,6 +88,24 @@ final class SecurityGuard
         }
     }
 
+    public function verifyDownloadQuery(string $url, string $timestamp, string $signature): void
+    {
+        if (!$this->requireSignature) {
+            return;
+        }
+        if ($url === '' || $timestamp === '' || $signature === '' || !ctype_digit($timestamp)) {
+            $this->deny(401, 'Missing or invalid download signature.', 'invalid_signature');
+        }
+        if (abs(time() - (int) $timestamp) > 600) {
+            $this->deny(401, 'Download link expired.', 'expired_signature');
+        }
+        $payload = $timestamp . '.GET./api/download.' . $url;
+        $expected = hash_hmac('sha256', $payload, $this->secret);
+        if (!hash_equals($expected, strtolower($signature))) {
+            $this->deny(403, 'Invalid download signature.', 'invalid_signature');
+        }
+    }
+
     /**
      * Validates URL format and blocks SSRF into localhost or private IP ranges.
      */

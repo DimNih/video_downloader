@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_platforms.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -30,8 +31,10 @@ class RemoteBackendExtractor implements VideoExtractor {
   String get name => 'RemoteBackend';
 
   @override
-  bool canHandle(Uri uri, VideoPlatform platform) =>
-      baseUrl.isNotEmpty && platform != VideoPlatform.youtube;
+  bool canHandle(Uri uri, VideoPlatform platform) {
+    if (baseUrl.isEmpty) return false;
+    return kIsWeb || platform != VideoPlatform.youtube;
+  }
 
   @override
   Future<VideoInfo> extract(Uri uri) async {
@@ -114,6 +117,28 @@ class RemoteBackendExtractor implements VideoExtractor {
     final payload = '$timestamp.$nonce.${method.toUpperCase()}.$path.$body';
     final hmac = Hmac(sha256, utf8.encode(secret));
     return hmac.convert(utf8.encode(payload)).toString();
+  }
+
+  static String buildSignedDownloadUrl({
+    required String mediaUrl,
+    required String fileName,
+    String baseUrl = AppConfig.backendBaseUrl,
+    String secret = AppConfig.hmacSecret,
+  }) {
+    final ts = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
+    final payload = '$ts.GET./api/download.$mediaUrl';
+    final sig = Hmac(sha256, utf8.encode(secret))
+        .convert(utf8.encode(payload))
+        .toString();
+    final cleanBase = baseUrl.replaceAll(RegExp(r'/+$'), '');
+    return Uri.parse('$cleanBase/api/download').replace(
+      queryParameters: {
+        'url': mediaUrl,
+        'name': fileName,
+        'ts': ts,
+        'sig': sig,
+      },
+    ).toString();
   }
 
   static String _generateNonce() {

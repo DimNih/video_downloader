@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../../core/constants/app_platforms.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/utils/url_validator.dart';
@@ -55,8 +56,10 @@ class ExtractorOrchestrator {
         candidates.add(_ytDlp);
       }
     } else if (_remoteBackend != null && _remoteBackend.canHandle(uri, platform)) {
-      // On mobile/web, use the hosted PHP backend as fallback (or primary for IG/FB)
-      if (platform == VideoPlatform.instagram ||
+      // On Web, RemoteBackend handles all platforms first to avoid browser CORS
+      // On mobile, use RemoteBackend first for IG/FB/Other and fallback for others
+      if (kIsWeb ||
+          platform == VideoPlatform.instagram ||
           platform == VideoPlatform.facebook ||
           platform == VideoPlatform.other) {
         candidates.insert(0, _remoteBackend);

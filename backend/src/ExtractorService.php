@@ -323,14 +323,154 @@ final class ExtractorService
 
     private function extractYouTube(string $url): array
     {
-        // Use YouTube oEmbed for metadata; client YouTubeExplode handles full stream manifest
-        $oembed = $this->httpGet('https://www.youtube.com/oembed?format=json&url=' . rawurlencode($url));
-        $meta = json_decode($oembed, true);
-        if (!is_array($meta) || empty($meta['title'])) {
-            throw new RuntimeException('YouTube metadata unavailable.');
+        $videoId = $this->extractYouTubeId($url);
+        if ($videoId === null) {
+            throw new RuntimeException('Invalid YouTube URL.');
         }
 
-        throw new RuntimeException('Use native YouTubeExplode stream resolver on client for full YouTube streams.');
+        $payload = json_encode([
+            'videoId' => $videoId,
+            'context' => [
+                'client' => [
+                    'clientName' => 'ANDROID',
+                    'clientVersion' => '20.10.38',
+                    'androidSdkVersion' => 34,
+                    'hl' => 'en',
+                    'gl' => 'US',
+                ],
+            ],
+        ]);
+
+        $ch = curl_init('https://www.youtube.com/youtubei/v1/player?prettyPrint=false');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_TIMEOUT => 20,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'User-Agent: com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip',
+            ],
+        ]);
+        $resp = curl_exec($ch);
+        curl_close($ch);
+
+        $json = json_decode((string) $resp, true);
+        if (!is_array($json) || empty($json['streamingData'])) {
+            throw new RuntimeException('YouTube stream unavailable or restricted.');
+        }
+
+        $details = $json['videoDetails'] ?? [];
+        $streaming = $json['streamingData'];
+        $formats = [];
+
+        // Muxed formats (video + audio)
+        foreach (($streaming['formats'] ?? []) as $f) {
+            $sUrl = (string) ($f['url'] ?? '');
+            if ($sUrl === '') {
+                continue;
+            }
+            $q = (string) ($f['qualityLabel'] ?? '360p');
+            $mime = (string) ($f['mimeType'] ?? 'video/mp4');
+            $ext = str_contains($mime, 'webm') ? 'webm' : 'mp4';
+            $formats[] = [
+                'label' => "$q " . strtoupper($ext),
+                'quality' => $q,
+                'ext' => $ext,
+                'url' => $sUrl,
+                'filesize' => isset($f['contentLength']) ? (int) $f['contentLength'] : null,
+                'isAudioOnly' => false,
+                'hasAudio' => true,
+            ];
+        }
+
+        $formats = array_reverse($formats);
+
+        // Adaptive MP4 video formats (1080p/720p/480p/360p)
+        $seenQ = array_column($formats, 'quality');
+        foreach (($streaming['adaptiveFormats'] ?? []) as $f) {
+            $mime = (string) ($f['mimeType'] ?? '');
+            $sUrl = (string) ($f['url'] ?? '');
+            $q = (string) ($f['qualityLabel'] ?? '');
+            if ($sUrl === '' || $q === '' || !str_starts_with($mime, 'video/mp4') || in_array($q, $seenQ, true)) {
+                continue;
+            }
+            $seenQ[] = $q;
+            $formats[] = [
+                'label' => "$q MP4 (Video)",
+                'quality' => $q,
+                'ext' => 'mp4',
+                'url' => $sUrl,
+                'filesize' => isset($f['contentLength']) ? (int) $f['contentLength'] : null,
+                'isAudioOnly' => false,
+                'hasAudio' => false,
+            ];
+        }
+
+        // Best audio-only adaptive format
+        foreach (($streaming['adaptiveFormats'] ?? []) as $f) {
+            $mime = (string) ($f['mimeType'] ?? '');
+            $sUrl = (string) ($f['url'] ?? '');
+            if ($sUrl === '' || !str_starts_with($mime, 'audio/mp4')) {
+                continue;
+            }
+            $kbps = isset($f['bitrate']) ? (int) round(((int) $f['bitrate']) / 1000) : 128;
+            $formats[] = [
+                'label' => "Audio Only ({$kbps}kbps M4A)",
+                'quality' => "{$kbps}kbps",
+                'ext' => 'm4a',
+                'url' => $sUrl,
+                'filesize' => isset($f['contentLength']) ? (int) $f['contentLength'] : null,
+                'isAudioOnly' => true,
+                'hasAudio' => true,
+            ];
+            break;
+        }
+
+        if ($formats === []) {
+            throw new RuntimeException('No downloadable YouTube streams found.');
+        }
+
+        $thumbs = $details['thumbnail']['thumbnails'] ?? [];
+        $thumb = !empty($thumbs) ? (string) end($thumbs)['url'] : null;
+
+        return [
+            'id' => (string) ($details['videoId'] ?? $videoId),
+            'title' => (string) ($details['title'] ?? 'YouTube Video'),
+            'author' => isset($details['author']) ? (string) $details['author'] : null,
+            'thumbnailUrl' => $thumb,
+            'duration' => $this->formatDuration((int) ($details['lengthSeconds'] ?? 0)),
+            'platform' => 'YouTube',
+            'sourceUrl' => $url,
+            'extractorUsed' => 'Backend:YouTubeInnerTube',
+            'formats' => $formats,
+        ];
+    }
+
+    private function extractYouTubeId(string $url): ?string
+    {
+        $parts = parse_url($url);
+        if (!is_array($parts)) {
+            return null;
+        }
+        $host = strtolower($parts['host'] ?? '');
+        $path = trim($parts['path'] ?? '', '/');
+
+        if (str_contains($host, 'youtu.be') && $path !== '') {
+            return explode('/', $path)[0];
+        }
+        if (!empty($parts['query'])) {
+            parse_str($parts['query'], $q);
+            if (!empty($q['v'])) {
+                return (string) $q['v'];
+            }
+        }
+        $segments = $path === '' ? [] : explode('/', $path);
+        if (count($segments) >= 2 && in_array($segments[0], ['shorts', 'embed', 'live'], true)) {
+            return $segments[1];
+        }
+        return null;
     }
 
     private function extractDirect(string $url): array
